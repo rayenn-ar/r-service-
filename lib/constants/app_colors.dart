@@ -26,4 +26,15 @@ class AppColors {
   static const Color veryLightPink = Color(0xFFF6E6EE);
   static const Color background = Color(0xFFF5F6F2);
   static const Color white = Color(0xFFFFFFFF);
+  static const Color softGrey = Color(0xFFF0F2EE);
+  static const Color fieldBackground = Color(0xFFF9FAF7);
+  static const Color tabsBackground = Color(0xFFE9ECE6);
+  static const Color mediumGreen = Color(0xFFA9CFC2);
+  static const Color darkBrown = Color(0xFF8A5A12);
+  static const Color promoBackground = Color(0xFFFFF4E2);
+  static const Color promoBorder = Color(0xFFF1D3A2);
+  static const Color promoText = Color(0xFF6B4A12);
+  static const Color darkRed = Color(0xFF9A3412);
+  static const Color veryLightRed = Color(0xFFFDE8DC);
+  static const Color redBorder = Color(0xFFF3C9B5);
 }

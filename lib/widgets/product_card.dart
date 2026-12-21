@@ -1,69 +1,67 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../models/product.dart';
+import '../pages/cart_page.dart';
+import '../pages/product_details_page.dart';
 
 class ProductCard extends StatelessWidget {
-  final String name;
-  final String rating;
-  final String reviews;
-  final String price;
-  final String? oldPrice;
-  final IconData icon;
-  final Color iconColor;
-  final Color backgroundColor;
-  final bool isPromo;
+  final Product product;
   final bool isFavorite;
 
   const ProductCard({
     super.key,
-    required this.name,
-    required this.rating,
-    required this.reviews,
-    required this.price,
-    this.oldPrice,
-    required this.icon,
-    required this.iconColor,
-    required this.backgroundColor,
-    this.isPromo = false,
+    required this.product,
     this.isFavorite = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          productImage(),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: AppColors.black,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                ratingRow(),
-                const SizedBox(height: 6),
-                priceRow(),
-              ],
-            ),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                ProductDetailsPage(product: product, isFavorite: isFavorite),
           ),
-        ],
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            productImage(),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.black,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  ratingRow(),
+                  const SizedBox(height: 6),
+                  priceRow(context),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -75,12 +73,12 @@ class ProductCard extends StatelessWidget {
           width: double.infinity,
           height: 128,
           decoration: BoxDecoration(
-            color: backgroundColor,
+            color: product.backgroundColor,
             borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon, size: 54, color: iconColor),
+          child: Icon(product.icon, size: 54, color: product.iconColor),
         ),
-        if (isPromo)
+        if (product.isPromo)
           Positioned(
             top: 10,
             left: 10,
@@ -127,7 +125,7 @@ class ProductCard extends StatelessWidget {
         const Icon(Icons.star, size: 13, color: AppColors.orange),
         const SizedBox(width: 4),
         Text(
-          rating,
+          product.rating,
           style: const TextStyle(
             color: AppColors.black,
             fontSize: 12,
@@ -135,14 +133,14 @@ class ProductCard extends StatelessWidget {
           ),
         ),
         Text(
-          ' ($reviews)',
+          ' (${product.reviews})',
           style: const TextStyle(color: AppColors.grey, fontSize: 12),
         ),
       ],
     );
   }
 
-  Widget priceRow() {
+  Widget priceRow(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -151,16 +149,16 @@ class ProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                price,
+                formatPrice(product.price),
                 style: const TextStyle(
                   color: AppColors.black,
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              if (oldPrice != null)
+              if (product.isPromo)
                 Text(
-                  oldPrice!,
+                  formatPrice(product.oldPrice!),
                   style: const TextStyle(
                     color: AppColors.mediumGrey,
                     fontSize: 11,
@@ -170,14 +168,22 @@ class ProductCard extends StatelessWidget {
             ],
           ),
         ),
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: AppColors.green,
-            borderRadius: BorderRadius.circular(10),
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CartPage()),
+            );
+          },
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: AppColors.green,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(Icons.add, size: 18, color: AppColors.white),
           ),
-          child: const Icon(Icons.add, size: 18, color: AppColors.white),
         ),
       ],
     );

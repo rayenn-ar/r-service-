@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
+import '../models/product.dart';
 import '../widgets/bottom_nav.dart';
 import '../widgets/product_card.dart';
+import 'categories_page.dart';
 import 'notifications_page.dart';
+import 'product_list_page.dart';
 import 'search_page.dart';
 
 class HomePage extends StatelessWidget {
@@ -25,13 +28,20 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: 18),
               searchBar(context),
               const SizedBox(height: 18),
-              offerBanner(),
+              offerBanner(context),
               const SizedBox(height: 18),
-              sectionTitle('Catégories'),
+              sectionTitle('Catégories', () {
+                openPage(context, const CategoriesPage());
+              }),
               const SizedBox(height: 12),
-              categories(),
+              categories(context),
               const SizedBox(height: 18),
-              sectionTitle('Populaires'),
+              sectionTitle('Populaires', () {
+                openPage(
+                  context,
+                  const ProductListPage(category: 'Populaires'),
+                );
+              }),
               const SizedBox(height: 12),
               products(),
             ],
@@ -41,6 +51,10 @@ class HomePage extends StatelessWidget {
     );
   }
 
+  void openPage(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => page));
+  }
+
   Widget header(BuildContext context) {
     return Row(
       children: [
@@ -48,23 +62,10 @@ class HomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    size: 14,
-                    color: AppColors.green,
-                  ),
-                  SizedBox(width: 4),
-                  Text(
-                    'Livrer à · Les Berges du Lac, Tunis',
-                    style: TextStyle(color: AppColors.grey, fontSize: 13),
-                  ),
-                ],
-              ),
+              Row(children: [SizedBox(width: 4)]),
               SizedBox(height: 3),
               Text(
-                'Bonjour, Rayen',
+                'Bonjour ! ',
                 style: TextStyle(
                   color: AppColors.black,
                   fontSize: 22,
@@ -170,7 +171,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget offerBanner() {
+  Widget offerBanner(BuildContext context) {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -230,7 +231,12 @@ class HomePage extends StatelessWidget {
                       SizedBox(
                         height: 36,
                         child: ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            openPage(
+                              context,
+                              const ProductListPage(category: 'Électronique'),
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.orange,
                             foregroundColor: AppColors.black,
@@ -274,7 +280,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget sectionTitle(String title) {
+  Widget sectionTitle(String title, VoidCallback onSeeAll) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -286,22 +292,26 @@ class HomePage extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
-        const Text(
-          'Tout voir',
-          style: TextStyle(
-            color: AppColors.green,
-            fontSize: 13,
-            fontWeight: FontWeight.w700,
+        GestureDetector(
+          onTap: onSeeAll,
+          child: const Text(
+            'Tout voir',
+            style: TextStyle(
+              color: AppColors.green,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],
     );
   }
 
-  Widget categories() {
+  Widget categories(BuildContext context) {
     return Row(
       children: [
         category(
+          context,
           Icons.smartphone,
           'Électronique',
           AppColors.green,
@@ -309,6 +319,7 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         category(
+          context,
           Icons.checkroom,
           'Mode',
           AppColors.blue,
@@ -316,6 +327,7 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         category(
+          context,
           Icons.chair_outlined,
           'Maison',
           AppColors.brown,
@@ -323,6 +335,7 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         category(
+          context,
           Icons.brush_outlined,
           'Beauté',
           AppColors.pink,
@@ -330,6 +343,7 @@ class HomePage extends StatelessWidget {
         ),
         const SizedBox(width: 6),
         category(
+          context,
           Icons.sports_basketball_outlined,
           'Sport',
           AppColors.darkGrey,
@@ -339,33 +353,43 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget category(IconData icon, String name, Color color, Color background) {
+  Widget category(
+    BuildContext context,
+    IconData icon,
+    String name,
+    Color color,
+    Color background,
+  ) {
     return Expanded(
-      child: Column(
-        children: [
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: BorderRadius.circular(18),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => openPage(context, ProductListPage(category: name)),
+        child: Column(
+          children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(icon, size: 24, color: color),
             ),
-            child: Icon(icon, size: 24, color: color),
-          ),
-          const SizedBox(height: 8),
-          // Réduit un peu le texte s'il est trop long pour la colonne
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              name,
-              style: const TextStyle(
-                color: AppColors.black,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
+            const SizedBox(height: 8),
+            // Réduit un peu le texte s'il est trop long pour la colonne
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                name,
+                style: const TextStyle(
+                  color: AppColors.black,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -381,49 +405,10 @@ class HomePage extends StatelessWidget {
         mainAxisExtent: 244,
       ),
       children: const [
-        ProductCard(
-          name: 'Écouteurs sans fil Pro',
-          rating: '4,8',
-          reviews: '326',
-          price: '89,000 DT',
-          oldPrice: '129,000 DT',
-          icon: Icons.headphones_outlined,
-          iconColor: AppColors.green,
-          backgroundColor: AppColors.veryLightGreen,
-          isPromo: true,
-        ),
-        ProductCard(
-          name: 'Sneakers Urban blanches',
-          rating: '4,7',
-          reviews: '412',
-          price: '120,000 DT',
-          oldPrice: '150,000 DT',
-          icon: Icons.directions_run,
-          iconColor: AppColors.darkGrey,
-          backgroundColor: AppColors.veryLightGrey,
-          isPromo: true,
-          isFavorite: true,
-        ),
-        ProductCard(
-          name: 'Parfum Ambre 100 ml',
-          rating: '4,9',
-          reviews: '251',
-          price: '98,000 DT',
-          oldPrice: '115,000 DT',
-          icon: Icons.sanitizer_outlined,
-          iconColor: AppColors.pink,
-          backgroundColor: AppColors.veryLightPink,
-          isPromo: true,
-        ),
-        ProductCard(
-          name: 'Montre connectée S3',
-          rating: '4,6',
-          reviews: '184',
-          price: '159,000 DT',
-          icon: Icons.watch_outlined,
-          iconColor: AppColors.blue,
-          backgroundColor: AppColors.veryLightBlue,
-        ),
+        ProductCard(product: earbuds),
+        ProductCard(product: sneakers, isFavorite: true),
+        ProductCard(product: perfume),
+        ProductCard(product: watch),
       ],
     );
   }
